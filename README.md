@@ -9,12 +9,30 @@ I built GhostScrub because I kept seeing the same quiet failure mode: people sha
 </p>
 
 <p align="center">
+  <a href="#built-with-kiro">Built with Kiro</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="#getting-started">Getting started</a> ·
   <a href="#privacy-model">Privacy model</a> ·
   <a href="#testing">Testing</a>
 </p>
+
+---
+
+## Built with Kiro
+
+I started GhostScrub in **[Kiro](https://kiro.dev)** for the **Kiro Hackathon**. The core product shape — requirements, design decisions, task breakdown, privacy rules, and UI steering — began there before I continued iterating on the implementation.
+
+What I kept in the repo from that Kiro workflow:
+
+| Artifact | Path | Role |
+|---|---|---|
+| Specs | [`.kiro/specs/ghostscrub/`](.kiro/specs/ghostscrub/) | Requirements, design, and implementation tasks I used to scope the forensic pipeline |
+| Steering | [`.kiro/steering/privacy-architecture.md`](.kiro/steering/privacy-architecture.md) | Non-negotiable offline / client-side privacy constraints |
+| Steering | [`.kiro/steering/haunted-ui-design.md`](.kiro/steering/haunted-ui-design.md) | Forensic darkroom visual system (tokens, typography, map rules) |
+| Hooks | [`.kiro/hooks/`](.kiro/hooks/) | Save-time checks — property-based tests on `src/lib/` changes, and a network-audit reminder for UI components |
+
+Working in Kiro helped me lock the privacy architecture early (no uploads, canvas re-encode for images, PDF rebuild instead of in-place Info edits) so the UI work later could stay dramatic without weakening the security model.
 
 ---
 
@@ -244,6 +262,10 @@ Coverage focuses on:
 
 ```text
 GhostScrub/
+├── .kiro/                  # Kiro specs, steering docs, and agent hooks
+│   ├── specs/ghostscrub/   # Requirements · design · tasks
+│   ├── steering/           # Privacy + haunted UI design rules
+│   └── hooks/              # Post-save PBT + network-audit hooks
 ├── public/                 # Static assets (map TopoJSON, icon)
 ├── docs/screenshots/       # README screenshots
 ├── src/
@@ -278,6 +300,8 @@ MIT. See [`LICENSE`](LICENSE).
 
 ## Acknowledgements
 
-I rely on excellent open-source building blocks — especially `exifr`, `pdf-lib`, `d3-geo`, and the Natural Earth–derived geometries in `world-atlas` — to keep GhostScrub offline, inspectable, and practical.
+GhostScrub began as a **Kiro Hackathon** project. I used Kiro to turn the idea into specs, steering documents, and hooks before shipping the forensic UI and scrubbing pipeline.
+
+I also rely on excellent open-source building blocks — especially `exifr`, `pdf-lib`, `d3-geo`, and the Natural Earth–derived geometries in `world-atlas` — to keep GhostScrub offline, inspectable, and practical.
 
 If GhostScrub helps you catch a leak before a file leaves your machine, it did what I set out to build.
