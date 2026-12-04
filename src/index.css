@@ -6,6 +6,7 @@
   html {
     background-color: #0d0d0f;
     color: #e8e6e3;
+    scroll-behavior: smooth;
   }
 
   body {
@@ -56,9 +57,42 @@
   .field-value {
     @apply font-mono text-sm text-ghost-text break-all;
   }
+
+  /* Haunted / Exorcised status badges */
+  .badge-haunted {
+    @apply font-mono text-xs font-medium uppercase tracking-wider
+           px-2 py-0.5 rounded border border-ghost-crimson/50
+           text-ghost-crimson bg-ghost-crimson-dim/40;
+    box-shadow: 0 0 8px rgba(220, 38, 38, 0.35);
+  }
+
+  .badge-exorcised {
+    @apply font-mono text-xs font-medium uppercase tracking-wider
+           px-2 py-0.5 rounded border border-ghost-neon/40
+           text-ghost-neon bg-ghost-neon/5;
+    box-shadow: 0 0 8px rgba(57, 255, 20, 0.25);
+  }
+
+  .badge-residue {
+    @apply font-mono text-xs font-medium uppercase tracking-wider
+           px-2 py-0.5 rounded border border-ghost-amber/40
+           text-ghost-amber bg-ghost-amber/5;
+  }
+
+  .badge-error {
+    @apply font-mono text-xs font-medium uppercase tracking-wider
+           px-2 py-0.5 rounded border border-ghost-crimson/40
+           text-ghost-crimson bg-ghost-crimson-dim/30;
+  }
+
+  .badge-scanning {
+    @apply font-mono text-xs font-medium uppercase tracking-wider
+           px-2 py-0.5 rounded border border-ghost-border
+           text-ghost-muted;
+  }
 }
 
-/* Map pin pulse animation */
+/* ── Map pin pulse ─────────────────────────────────────────── */
 @keyframes map-pin-pulse {
   0%, 100% { r: 5; opacity: 1; }
   50% { r: 8; opacity: 0.5; }
@@ -68,7 +102,36 @@
   animation: map-pin-pulse 2s ease-in-out infinite;
 }
 
-/* Scan line effect */
+/* Concentric radar rings around GPS pins */
+@keyframes radar-ring {
+  0% {
+    r: 4;
+    opacity: 0.7;
+    stroke-width: 1.5;
+  }
+  100% {
+    r: 22;
+    opacity: 0;
+    stroke-width: 0.4;
+  }
+}
+
+.radar-ring {
+  fill: none;
+  stroke: #39ff14;
+  pointer-events: none;
+  animation: radar-ring 2.4s ease-out infinite;
+}
+
+.radar-ring-delay-1 {
+  animation-delay: 0.8s;
+}
+
+.radar-ring-delay-2 {
+  animation-delay: 1.6s;
+}
+
+/* ── Ambient scan-line (drop zone / map) ───────────────────── */
 @keyframes scan {
   0% { transform: translateY(0%); opacity: 0.07; }
   100% { transform: translateY(100%); opacity: 0.07; }
@@ -87,4 +150,326 @@
   height: 40%;
   animation: scan 4s linear infinite;
   pointer-events: none;
+}
+
+/* ── X-Ray laser sweep (~1.2s) ─────────────────────────────── */
+@keyframes xray-sweep {
+  0% {
+    top: -4%;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    top: 104%;
+    opacity: 0;
+  }
+}
+
+.xray-scan-overlay {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 20;
+  border-radius: inherit;
+}
+
+.xray-scan-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: #39ff14;
+  box-shadow:
+    0 0 6px 2px rgba(57, 255, 20, 0.85),
+    0 0 18px 6px rgba(57, 255, 20, 0.45),
+    0 0 40px 12px rgba(57, 255, 20, 0.2);
+  animation: xray-sweep 1.2s ease-in-out forwards;
+}
+
+.xray-scan-beam::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -28px;
+  height: 56px;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(57, 255, 20, 0.08) 45%,
+    rgba(57, 255, 20, 0.14) 50%,
+    rgba(57, 255, 20, 0.08) 55%,
+    transparent 100%
+  );
+}
+
+/* ── CRT map frame overlay ─────────────────────────────────── */
+.map-crt-frame {
+  position: relative;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  border: 1px solid #1e2030;
+  box-shadow:
+    inset 0 0 0 1px rgba(57, 255, 20, 0.06),
+    0 0 24px rgba(0, 0, 0, 0.35);
+}
+
+.map-crt-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 2px,
+    rgba(0, 0, 0, 0.12) 2px,
+    rgba(0, 0, 0, 0.12) 3px
+  );
+  border-radius: inherit;
+}
+
+.map-crt-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 50%,
+    rgba(0, 0, 0, 0.55) 100%
+  );
+  border-radius: inherit;
+}
+
+/* HUD corner brackets */
+.map-hud-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  z-index: 8;
+  pointer-events: none;
+  border-color: #39ff14;
+  opacity: 0.7;
+}
+
+.map-hud-tl {
+  top: 6px;
+  left: 6px;
+  border-top: 2px solid;
+  border-left: 2px solid;
+}
+
+.map-hud-tr {
+  top: 6px;
+  right: 6px;
+  border-top: 2px solid;
+  border-right: 2px solid;
+}
+
+.map-hud-bl {
+  bottom: 6px;
+  left: 6px;
+  border-bottom: 2px solid;
+  border-left: 2px solid;
+}
+
+.map-hud-br {
+  bottom: 6px;
+  right: 6px;
+  border-bottom: 2px solid;
+  border-right: 2px solid;
+}
+
+/* Slow rotating radar sweep */
+@keyframes map-radar-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.map-radar-sweep {
+  animation: map-radar-rotate 8s linear infinite;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.map-land {
+  transition: fill 150ms ease;
+}
+
+.map-land:hover {
+  fill: #343b4a;
+}
+
+/* Pin hover amplify */
+.map-pin-group {
+  transition: opacity 150ms ease;
+}
+
+.map-pin-active .map-crosshair {
+  opacity: 1;
+}
+
+.map-tooltip {
+  background: #13141a;
+  border: 1px solid rgba(57, 255, 20, 0.35);
+  border-radius: 0.5rem;
+  padding: 0.625rem 0.75rem;
+  box-shadow:
+    0 0 16px rgba(57, 255, 20, 0.12),
+    0 8px 24px rgba(0, 0, 0, 0.45);
+  max-width: 200px;
+}
+
+/* ── Home hero — forensic darkroom landing ─────────────────── */
+.home-hero-crt {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 2px,
+      rgba(0, 0, 0, 0.14) 2px,
+      rgba(0, 0, 0, 0.14) 3px
+    ),
+    radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, 0.65) 100%);
+  z-index: 1;
+}
+
+/* Ghost inside SVG foreignObject — true center of the reticle */
+.home-hero-ghost-mark {
+  width: 80px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  font-size: 56px;
+  opacity: 0.9;
+  filter: drop-shadow(0 0 12px rgba(57, 255, 20, 0.55));
+  pointer-events: none;
+  user-select: none;
+}
+
+.home-hero-ghost-mark span {
+  display: block;
+  /* Optical nudge for emoji glyph bias inside the em-box */
+  transform: translateY(1px);
+}
+
+@keyframes home-beam-sweep {
+  0% { transform: translateY(-80px); opacity: 0; }
+  10% { opacity: 0.7; }
+  90% { opacity: 0.7; }
+  100% { transform: translateY(820px); opacity: 0; }
+}
+
+.home-hero-beam {
+  animation: home-beam-sweep 5.5s ease-in-out infinite;
+}
+
+@keyframes home-ring-pulse {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50% { opacity: 0.7; transform: scale(1.04); }
+}
+
+.home-hero-ring {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: home-ring-pulse 3.2s ease-in-out infinite;
+}
+
+@keyframes home-brand-in {
+  from { opacity: 0; letter-spacing: 0.55em; transform: translateY(8px); }
+  to { opacity: 1; letter-spacing: 0.1em; transform: translateY(0); }
+}
+
+.home-hero-brand {
+  text-shadow:
+    0 0 24px rgba(57, 255, 20, 0.35),
+    0 0 60px rgba(57, 255, 20, 0.12);
+  animation: home-brand-in 0.9s ease-out both;
+}
+
+@keyframes home-fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.home-hero-fade {
+  animation: home-fade-up 0.7s ease-out 0.25s both;
+}
+
+.home-hero-cta {
+  animation: home-fade-up 0.7s ease-out 0.45s both;
+}
+
+@keyframes home-scroll-bounce {
+  0%, 100% { transform: translateY(0); opacity: 0.5; }
+  50% { transform: translateY(5px); opacity: 1; }
+}
+
+.home-scroll-hint {
+  animation: home-fade-up 0.8s ease-out 0.8s both;
+}
+
+.home-scroll-chevron {
+  width: 8px;
+  height: 8px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  animation: home-scroll-bounce 1.6s ease-in-out infinite;
+}
+
+.home-section {
+  position: relative;
+}
+
+/* ── Exorcise button crimson pulse ─────────────────────────── */
+@keyframes crimson-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 0 rgba(220, 38, 38, 0.45),
+      0 0 12px 2px rgba(220, 38, 38, 0.35);
+  }
+  50% {
+    box-shadow:
+      0 0 0 6px rgba(220, 38, 38, 0),
+      0 0 20px 4px rgba(220, 38, 38, 0.55);
+  }
+}
+
+.exorcise-pulse {
+  animation: crimson-pulse 2s ease-in-out infinite;
+}
+
+/* ── Diff high-contrast rows ───────────────────────────────── */
+.diff-row-scrubbed {
+  background: rgba(57, 255, 20, 0.06);
+}
+
+.diff-row-survived {
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.diff-before {
+  color: #e8e6e3;
+  font-weight: 500;
+}
+
+.diff-after-gone {
+  color: #39ff14;
+  font-weight: 500;
+  letter-spacing: 0.05em;
 }

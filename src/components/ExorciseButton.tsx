@@ -34,7 +34,10 @@ export default function ExorciseButton() {
     <button
       onClick={handleExorcise}
       disabled={isExorcising}
-      className="ghost-btn-danger flex items-center gap-3 w-full justify-center py-3 text-base"
+      className={`
+        ghost-btn-danger flex items-center gap-3 w-full justify-center py-3 text-base
+        ${!isExorcising ? 'exorcise-pulse' : ''}
+      `}
       aria-label="Exorcise all files — strip all metadata"
       aria-busy={isExorcising}
     >

@@ -4,9 +4,11 @@ import WorldMap from './WorldMap'
 import Timeline from './Timeline'
 import DevicePanel from './DevicePanel'
 import InferencePanel from './InferencePanel'
+import XRayScanOverlay from '../XRayScanOverlay'
 
 interface Props {
   records: MetadataRecord[]
+  scanTrigger?: number
 }
 
 type Tab = 'map' | 'timeline' | 'devices' | 'inferences'
@@ -18,11 +20,16 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'inferences', label: 'Inferences', icon: '🔍' },
 ]
 
-export default function Dossier({ records }: Props) {
+export default function Dossier({ records, scanTrigger = 0 }: Props) {
   const [activeTab, setActiveTab] = useState<Tab>('map')
 
   return (
-    <section aria-label="Ghost's Dossier" className="ghost-panel overflow-hidden">
+    <section
+      aria-label="Ghost's Dossier"
+      className="ghost-panel overflow-hidden relative"
+    >
+      <XRayScanOverlay trigger={scanTrigger} />
+
       {/* Header */}
       <div className="px-5 py-4 border-b border-ghost-border">
         <h2 className="font-mono text-sm font-medium text-ghost-neon uppercase tracking-widest">

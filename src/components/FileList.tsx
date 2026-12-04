@@ -1,4 +1,6 @@
 import { useAppState } from '../context/AppContext'
+import { fileLeakCount } from './exposure'
+import XRayScanOverlay from './XRayScanOverlay'
 
 const TYPE_BADGE: Record<string, string> = {
   'image/jpeg': 'JPEG',
@@ -6,32 +8,50 @@ const TYPE_BADGE: Record<string, string> = {
   'application/pdf': 'PDF',
 }
 
-function statusColor(entry: ReturnType<typeof useAppState>['files'][0]): string {
-  if (entry.error) return 'text-ghost-crimson'
+function StatusBadge({ entry }: { entry: ReturnType<typeof useAppState>['files'][0] }) {
+  if (entry.error) {
+    return <span className="badge-error">Error</span>
+  }
+
   if (entry.scrubResult) {
     const survived = entry.scrubResult.diff.some((d) => d.survived)
-    return survived ? 'text-ghost-amber' : 'text-ghost-neon'
+    if (survived) {
+      return <span className="badge-residue">Residue</span>
+    }
+    return <span className="badge-exorcised">Exorcised (0 leaks)</span>
   }
-  if (entry.meta) return 'text-ghost-neon'
-  return 'text-ghost-muted'
+
+  if (entry.meta) {
+    const leaks = fileLeakCount(entry)
+    return (
+      <span className="badge-haunted">
+        Haunted ({leaks} leak{leaks !== 1 ? 's' : ''})
+      </span>
+    )
+  }
+
+  return (
+    <span className="badge-scanning inline-flex items-center gap-1.5">
+      <span className="w-1.5 h-1.5 rounded-full bg-ghost-neon animate-ping" aria-hidden="true" />
+      Scanning…
+    </span>
+  )
 }
 
-function statusLabel(entry: ReturnType<typeof useAppState>['files'][0]): string {
-  if (entry.error) return 'Error'
-  if (entry.scrubResult) {
-    const survived = entry.scrubResult.diff.some((d) => d.survived)
-    return survived ? 'Residue detected' : 'Exorcised'
-  }
-  if (entry.meta) return 'Scanned'
-  return 'Scanning...'
+interface Props {
+  scanTrigger?: number
 }
 
-export default function FileList() {
+export default function FileList({ scanTrigger = 0 }: Props) {
   const { files } = useAppState()
   if (files.length === 0) return null
 
   return (
-    <ul className="ghost-panel divide-y divide-ghost-border" aria-label="Loaded files">
+    <ul
+      className="ghost-panel divide-y divide-ghost-border relative overflow-hidden"
+      aria-label="Loaded files"
+    >
+      <XRayScanOverlay trigger={scanTrigger} />
       {files.map((entry) => (
         <li key={entry.id} className="flex items-center justify-between px-4 py-3 gap-4">
           <div className="flex items-center gap-3 min-w-0">
@@ -46,9 +66,7 @@ export default function FileList() {
             <span className="font-mono text-xs text-ghost-muted">
               {(entry.file.size / 1024).toFixed(1)} KB
             </span>
-            <span className={`font-mono text-xs font-medium ${statusColor(entry)}`}>
-              {statusLabel(entry)}
-            </span>
+            <StatusBadge entry={entry} />
           </div>
         </li>
       ))}

@@ -56,10 +56,10 @@ export default function DiffPanel() {
                   aria-hidden="true"
                 />
                 <span className="font-mono text-sm text-ghost-text">{entry.file.name}</span>
-                {hasSurvived && (
-                  <span className="font-mono text-xs text-ghost-amber px-2 py-0.5 rounded border border-ghost-amber/40 bg-ghost-amber/5">
-                    ⚠ Residue detected
-                  </span>
+                {hasSurvived ? (
+                  <span className="badge-residue">⚠ Residue detected</span>
+                ) : (
+                  <span className="badge-exorcised">Clean</span>
                 )}
               </div>
 
@@ -76,12 +76,12 @@ export default function DiffPanel() {
               </div>
             </button>
 
-            {/* Diff table */}
+            {/* Diff table — high contrast before/after */}
             <div id={`diff-${entry.id}`} hidden={!isOpen}>
               <div className="border-t border-ghost-border overflow-x-auto">
                 <table className="w-full text-xs font-mono" aria-label={`Metadata diff for ${entry.file.name}`}>
                   <thead>
-                    <tr className="border-b border-ghost-border">
+                    <tr className="border-b border-ghost-border bg-ghost-bg/40">
                       <th scope="col" className="px-5 py-2 text-left text-ghost-muted font-normal uppercase tracking-widest w-1/4">
                         Field
                       </th>
@@ -97,30 +97,36 @@ export default function DiffPanel() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-ghost-border">
-                    {result.diff.map((entry, i) => (
+                    {result.diff.map((diffEntry, i) => (
                       <tr
                         key={i}
-                        className={entry.survived ? 'bg-ghost-amber/5' : entry.scrubbed ? 'bg-ghost-neon/3' : ''}
+                        className={
+                          diffEntry.survived
+                            ? 'diff-row-survived'
+                            : diffEntry.scrubbed
+                              ? 'diff-row-scrubbed'
+                              : ''
+                        }
                       >
-                        <td className="px-5 py-2 text-ghost-muted truncate max-w-[200px]" title={entry.field}>
-                          {entry.field}
+                        <td className="px-5 py-2.5 text-ghost-muted truncate max-w-[200px]" title={diffEntry.field}>
+                          {diffEntry.field}
                         </td>
-                        <td className="px-4 py-2 text-ghost-text break-all">
-                          {formatDiffValue(entry.before)}
+                        <td className="px-4 py-2.5 break-all diff-before">
+                          {formatDiffValue(diffEntry.before)}
                         </td>
-                        <td className="px-4 py-2 break-all">
-                          {entry.scrubbed
-                            ? <span className="text-ghost-neon">—</span>
-                            : <span className={entry.survived ? 'text-ghost-amber' : 'text-ghost-muted'}>
-                                {formatDiffValue(entry.after)}
+                        <td className="px-4 py-2.5 break-all">
+                          {diffEntry.scrubbed
+                            ? <span className="diff-after-gone">— CLEARED —</span>
+                            : <span className={diffEntry.survived ? 'text-ghost-amber font-medium' : 'text-ghost-muted'}>
+                                {formatDiffValue(diffEntry.after)}
                               </span>
                           }
                         </td>
-                        <td className="px-4 py-2">
-                          {entry.survived
+                        <td className="px-4 py-2.5">
+                          {diffEntry.survived
                             ? <span className="text-ghost-amber font-medium">⚠ Survived</span>
-                            : entry.scrubbed
-                              ? <span className="text-ghost-neon">✓ Removed</span>
+                            : diffEntry.scrubbed
+                              ? <span className="text-ghost-neon font-medium">✓ Removed</span>
                               : <span className="text-ghost-muted">—</span>
                           }
                         </td>

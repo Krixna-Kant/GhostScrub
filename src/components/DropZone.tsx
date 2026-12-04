@@ -12,11 +12,17 @@ function isAccepted(file: File): boolean {
   )
 }
 
-export default function DropZone() {
+interface Props {
+  /** Larger forensic intake surface for the empty-state hero. */
+  variant?: 'default' | 'hero'
+}
+
+export default function DropZone({ variant = 'default' }: Props) {
   const dispatch = useAppDispatch()
   const { files, phase } = useAppState()
   const [dragging, setDragging] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  const isHero = variant === 'hero'
 
   const processFiles = useCallback(
     async (incoming: File[]) => {
@@ -77,11 +83,14 @@ export default function DropZone() {
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') inputRef.current?.click() }}
       tabIndex={isDisabled ? -1 : 0}
       className={`
-        relative border-2 border-dashed rounded-xl p-10 text-center cursor-pointer
+        relative scan-overlay overflow-hidden border-2 border-dashed rounded-xl text-center cursor-pointer
         transition-all duration-200 select-none
+        ${isHero ? 'p-12 sm:p-14 bg-ghost-bg/55 backdrop-blur-[2px]' : 'p-10'}
         ${dragging
-          ? 'border-ghost-neon bg-ghost-neon/5 shadow-[0_0_30px_rgba(57,255,20,0.15)]'
-          : 'border-ghost-border hover:border-ghost-neon/50 hover:bg-ghost-surface/50'
+          ? 'border-ghost-neon bg-ghost-neon/5 shadow-[0_0_40px_rgba(57,255,20,0.2)]'
+          : isHero
+            ? 'border-ghost-neon/35 hover:border-ghost-neon/70 hover:bg-ghost-surface/40 shadow-[0_0_30px_rgba(57,255,20,0.06)]'
+            : 'border-ghost-border hover:border-ghost-neon/50 hover:bg-ghost-surface/50'
         }
         ${isDisabled ? 'pointer-events-none opacity-40' : ''}
       `}
@@ -98,7 +107,9 @@ export default function DropZone() {
 
       <div className="flex flex-col items-center gap-3 pointer-events-none">
         <svg
-          className={`w-14 h-14 transition-colors ${dragging ? 'text-ghost-neon' : 'text-ghost-muted'}`}
+          className={`transition-colors ${isHero ? 'w-16 h-16' : 'w-14 h-14'} ${
+            dragging ? 'text-ghost-neon' : isHero ? 'text-ghost-neon/70' : 'text-ghost-muted'
+          }`}
           fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1}
           aria-hidden="true"
         >
@@ -107,10 +118,10 @@ export default function DropZone() {
         </svg>
 
         <div>
-          <p className="text-ghost-text font-mono text-sm">
+          <p className={`text-ghost-text font-mono ${isHero ? 'text-base sm:text-lg tracking-wide' : 'text-sm'}`}>
             {dragging ? 'Release to scan' : 'Drop files here or click to browse'}
           </p>
-          <p className="text-ghost-muted font-mono text-xs mt-1">
+          <p className="text-ghost-muted font-mono text-xs mt-1.5 tracking-wider uppercase">
             JPEG · PNG · PDF &nbsp;·&nbsp; up to {MAX_FILES} files
           </p>
         </div>
