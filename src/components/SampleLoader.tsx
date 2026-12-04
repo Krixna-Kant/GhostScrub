@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react'
 import { useAppDispatch, useAppState } from '../context/AppContext'
 import { extractMeta } from '../lib/extraction'
 
-// Vite ?url imports for pre-bundled sample files
+// Vite ?url imports for pre-bundled sample files (emitted as real assets in production)
 import hauntedPortraitUrl from '../data/samples/haunted_portrait.jpg?url'
 import deviceSyncUrl from '../data/samples/device_sync.png?url'
 import travelNotesUrl from '../data/samples/travel_notes.pdf?url'
@@ -15,6 +15,41 @@ const SAMPLES = [
   { url: receiptsScanUrl, name: 'receipts_scan.jpg', type: 'image/jpeg' },
 ]
 
+/**
+ * Convert a data: URL to a Blob without fetch().
+ * Production CSP connect-src 'self' blocks fetch('data:...'), which Vite may
+ * produce when assets are smaller than the inline limit.
+ */
+function dataUrlToBlob(dataUrl: string): Blob {
+  const comma = dataUrl.indexOf(',')
+  if (comma < 0) throw new Error('Invalid data URL')
+
+  const header = dataUrl.slice(0, comma)
+  const payload = dataUrl.slice(comma + 1)
+  const mime = header.match(/data:([^;,]+)/)?.[1] ?? 'application/octet-stream'
+  const isBase64 = /;base64/i.test(header)
+
+  if (isBase64) {
+    const binary = atob(payload)
+    const bytes = new Uint8Array(binary.length)
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
+    return new Blob([bytes], { type: mime })
+  }
+
+  return new Blob([decodeURIComponent(payload)], { type: mime })
+}
+
+async function urlToFile(url: string, name: string, type: string): Promise<File> {
+  if (url.startsWith('data:')) {
+    return new File([dataUrlToBlob(url)], name, { type })
+  }
+
+  const res = await fetch(url)
+  if (!res.ok) throw new Error(`Failed to load sample ${name}`)
+  const blob = await res.blob()
+  return new File([blob], name, { type })
+}
+
 export default function SampleLoader() {
   const dispatch = useAppDispatch()
   const { phase } = useAppState()
@@ -24,11 +59,7 @@ export default function SampleLoader() {
     setLoading(true)
     try {
       const files: File[] = await Promise.all(
-        SAMPLES.map(async ({ url, name, type }) => {
-          const res = await fetch(url)
-          const blob = await res.blob()
-          return new File([blob], name, { type })
-        }),
+        SAMPLES.map(({ url, name, type }) => urlToFile(url, name, type)),
       )
 
       dispatch({ type: 'ADD_FILES', files })

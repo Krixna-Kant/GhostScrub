@@ -19,6 +19,9 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
+    // Keep sample files as real same-origin assets (not data: URLs).
+    // fetch('data:...') is blocked by CSP connect-src 'self' in production.
+    assetsInlineLimit: 0,
     rollupOptions: {
       output: {
         manualChunks: {
