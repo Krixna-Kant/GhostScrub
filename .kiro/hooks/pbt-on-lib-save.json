@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run property-based tests on lib change",
+      "description": "Runs the full fast-check PBT + unit test suite whenever a file in src/lib/ is saved. Catches scrubbing regressions immediately.",
+      "trigger": "PostFileSave",
+      "matcher": "src/lib/.*\\.(ts|tsx)$",
+      "action": {
+        "type": "command",
+        "command": "/usr/local/bin/node /usr/local/bin/npm test"
+      },
+      "timeout": 120,
+      "enabled": true
+    }
+  ]
+}

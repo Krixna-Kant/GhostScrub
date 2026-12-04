@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Audit for external network calls on component change",
+      "description": "Scans index.html and all src/ files for accidental external URLs, CDN references, or network calls whenever a file in src/components/ is saved. Enforces the connect-src: none privacy guarantee.",
+      "trigger": "PostFileSave",
+      "matcher": "src/components/.*\\.(ts|tsx)$",
+      "action": {
+        "type": "agent",
+        "prompt": "A file in src/components/ was just saved. Audit the project for accidental privacy violations by checking the following:\n\n1. Open index.html and verify the Content-Security-Policy meta tag still has `connect-src 'none'` (not 'self', not a URL, not missing).\n2. Search src/ for any of these patterns that would cause external network requests:\n   - fetch() or axios() calls with a URL containing 'http', 'https', '//', or a domain name\n   - new WebSocket() with an external URL\n   - navigator.sendBeacon()\n   - <script src=>, <link href=>, or <img src=> tags pointing to external domains in any TSX file\n   - Google Fonts, Adobe Fonts, or any CDN import in CSS or HTML\n   - import statements referencing a URL (e.g. import ... from 'https://...')\n3. Check that the only fetch() call in the codebase is `fetch('/world-110m.json')` in WorldMap.tsx, which resolves to the local public/ asset.\n\nIf any violation is found, report it clearly: file name, line number, and what rule it breaks. If everything is clean, confirm with a one-line summary."
+      },
+      "timeout": 60,
+      "enabled": true
+    }
+  ]
+}
